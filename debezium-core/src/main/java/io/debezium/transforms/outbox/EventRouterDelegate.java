@@ -137,6 +137,7 @@ public class EventRouterDelegate<R extends ConnectRecord<R>> {
         final String fieldEventId = configProvider.getFieldEventId();
         final String fieldEventKey = configProvider.getFieldEventKey();
         final String fieldPayload = configProvider.getFieldPayload();
+        final String fieldHeaders = configProvider.getFieldEventHeaders();
         final String fieldEventTimestamp = configProvider.getFieldEventTimestamp();
         final String routeByField = configProvider.getRouteByField();
 
@@ -157,6 +158,19 @@ public class EventRouterDelegate<R extends ConnectRecord<R>> {
 
         Headers headers = r.headers();
         headers.add("id", eventId, eventIdField.schema());
+
+        if (fieldHeaders != null) {
+            final String headersJson = eventStruct.getString(fieldHeaders);
+            try {
+                final JsonNode headersNode = parseJsonPayload(headersJson);
+                headersNode.fields().forEachRemaining(entry -> {
+                    headers.add(entry.getKey(), entry.getValue().asText(), Schema.STRING_SCHEMA);
+                });
+            }
+            catch (Exception e) {
+                LOGGER.warn("Unable to parse event headers", e);
+            }
+        }
 
         // Check to expand JSON string into real JSON.
         if (expandJsonPayload) {
@@ -366,7 +380,12 @@ public class EventRouterDelegate<R extends ConnectRecord<R>> {
         }
 
         fieldSchemaVersion = config.getString(EventRouterConfigDefinition.FIELD_SCHEMA_VERSION);
+        String fieldEventHeaders = config.getString(EventRouterConfigDefinition.FIELD_EVENT_HEADERS);
         routeTombstoneOnEmptyPayload = config.getBoolean(EventRouterConfigDefinition.ROUTE_TOMBSTONE_ON_EMPTY_PAYLOAD);
+
+        if (fieldEventHeaders != null) {
+            objectMapper = new ObjectMapper();
+        }
 
         final Map<String, String> regexRouterConfig = new HashMap<>();
         regexRouterConfig.put("regex", config.getString(EventRouterConfigDefinition.ROUTE_TOPIC_REGEX));
@@ -462,6 +481,7 @@ public class EventRouterDelegate<R extends ConnectRecord<R>> {
         private String fieldEventKey;
         private String fieldEventTimestamp;
         private String fieldPayload;
+        private String fieldEventHeaders;
         private String routeByField;
 
         @Override
@@ -476,6 +496,7 @@ public class EventRouterDelegate<R extends ConnectRecord<R>> {
             this.fieldEventKey = config.getString(EventRouterConfigDefinition.FIELD_EVENT_KEY);
             this.fieldEventTimestamp = config.getString(EventRouterConfigDefinition.FIELD_EVENT_TIMESTAMP);
             this.fieldPayload = config.getString(EventRouterConfigDefinition.FIELD_PAYLOAD);
+            this.fieldEventHeaders = config.getString(EventRouterConfigDefinition.FIELD_EVENT_HEADERS);
             this.routeByField = config.getString(EventRouterConfigDefinition.ROUTE_BY_FIELD);
         }
 
@@ -497,6 +518,11 @@ public class EventRouterDelegate<R extends ConnectRecord<R>> {
         @Override
         public String getFieldPayload() {
             return fieldPayload;
+        }
+
+        @Override
+        public String getFieldEventHeaders() {
+            return fieldEventHeaders;
         }
 
         @Override
