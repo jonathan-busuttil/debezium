@@ -46,6 +46,11 @@ public interface EventRouterConfigurationProvider {
     String getFieldPayload();
 
     /**
+     * Get the {@literal FIELD_EVENT_HEADERS} field name
+     */
+    String getFieldEventHeaders();
+
+    /**
      * Get the {@literal ROUTE_BY_FIELD} field name
      */
     String getRouteByField();

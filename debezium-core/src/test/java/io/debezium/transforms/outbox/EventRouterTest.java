@@ -1211,6 +1211,51 @@ public class EventRouterTest {
         assertThat(eventRouted.valueSchema()).isEqualTo(eventRouted2.valueSchema());
     }
 
+    @Test
+    public void canSetAdditionalHeaders() {
+        final EventRouter<SourceRecord> router = new EventRouter<>();
+        final Map<String, String> config = new HashMap<>();
+        config.put(EventRouterConfigDefinition.FIELD_EVENT_HEADERS.name(), "headers");
+        router.configure(config);
+
+        Map<String, Schema> extraFields = new HashMap<>();
+        extraFields.put("headers", Schema.OPTIONAL_STRING_SCHEMA);
+
+        Map<String, Object> extraValues = new HashMap<>();
+        extraValues.put("headers", "{\"header1\": \"value1\", \"header2\": \"value2\"}");
+
+        final SourceRecord eventRecord = createEventRecord(
+                "da8d6de6-3b77-45ff-8f44-57db55a7a06c",
+                "UserCreated",
+                "10711fa5",
+                "User",
+                "{}",
+                extraFields,
+                extraValues);
+        final SourceRecord eventRouted = router.apply(eventRecord);
+
+        assertThat(eventRouted).isNotNull();
+
+        Headers headers = eventRouted.headers();
+        assertThat(headers.size()).isEqualTo(3); // id + 2 from json
+        assertThat(headers.lastWithName("id").value()).isEqualTo("da8d6de6-3b77-45ff-8f44-57db55a7a06c");
+        assertThat(headers.lastWithName("header1").value()).isEqualTo("value1");
+        assertThat(headers.lastWithName("header2").value()).isEqualTo("value2");
+
+        // Test with empty headers
+        extraValues.put("headers", "{}");
+        final SourceRecord eventRecordEmptyHeaders = createEventRecord(
+                "da8d6de6-3b77-45ff-8f44-57db55a7a06c",
+                "UserCreated",
+                "10711fa5",
+                "User",
+                "{}",
+                extraFields,
+                extraValues);
+        final SourceRecord eventRoutedEmptyHeaders = router.apply(eventRecordEmptyHeaders);
+        assertThat(eventRoutedEmptyHeaders.headers().size()).isEqualTo(1);
+    }
+
     private SourceRecord createEventRecord() {
         return createEventRecord(
                 "da8d6de6-3b77-45ff-8f44-57db55a7a06c",

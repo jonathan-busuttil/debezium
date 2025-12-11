@@ -54,6 +54,11 @@ public class OracleEventRouterConfigurationProvider implements EventRouterConfig
     }
 
     @Override
+    public String getFieldEventHeaders() {
+        return getStringWithUpperCaseDefault(EventRouterConfigDefinition.FIELD_EVENT_HEADERS);
+    }
+
+    @Override
     public String getRouteByField() {
         return getStringWithUpperCaseDefault(EventRouterConfigDefinition.ROUTE_BY_FIELD);
     }
