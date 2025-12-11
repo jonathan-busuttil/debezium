@@ -206,6 +206,13 @@ public class EventRouterConfigDefinition {
             .withDefault("payload")
             .withDescription("The column which contains the event payload within the outbox table");
 
+    public static final Field FIELD_EVENT_HEADERS = Field.create("table.field.event.headers")
+            .withDisplayName("Event Headers Field")
+            .withType(ConfigDef.Type.STRING)
+            .withWidth(ConfigDef.Width.MEDIUM)
+            .withImportance(ConfigDef.Importance.LOW)
+            .withDescription("The column that contains a JSON object with key-value pairs, to be used as the outgoing Kafka message's headers.");
+
     public static final Field FIELDS_ADDITIONAL_PLACEMENT = Field.create("table.fields.additional.placement")
             .withDisplayName("Settings for each additional column in the outbox table")
             .withType(ConfigDef.Type.LIST)
@@ -292,6 +299,7 @@ public class EventRouterConfigDefinition {
             FIELD_EVENT_KEY,
             FIELD_EVENT_TYPE,
             FIELD_PAYLOAD,
+            FIELD_EVENT_HEADERS,
             FIELD_EVENT_TIMESTAMP,
             FIELDS_ADDITIONAL_PLACEMENT,
             FIELDS_ADDITIONAL_ERROR_ON_MISSING,
